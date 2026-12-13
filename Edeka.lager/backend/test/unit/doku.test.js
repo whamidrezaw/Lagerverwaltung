@@ -26,9 +26,6 @@ const DOKS = [
   'Edeka.lager/backend/test/README.md', 'tools/README.md',
   'README.md', 'Edeka.lager/KURZANLEITUNG.md'
 ];
-// Kommt mit seinem eigenen Commit; danach existiert es ohnehin.
-const AUSSTEHEND = new Set(['apply-h1-doku.sh', 'apply-h3-extern.sh', 'apply-h2-alarm.sh', 'apply-h4-abschluss.sh',
-                            'apply-i1-abschluss.sh']);
 
 const unterschied = (a, b) => [...a].filter(x => !b.has(x)).sort();
 
@@ -71,10 +68,10 @@ test('jedes Skript in tools/ ist in tools/README.md beschrieben', () => {
   assert.deepEqual(fehlt, []);
 });
 
-test('Pfade unter tools/ in der Doku gibt es — oder sie sind angekündigt', () => {
+test('Pfade unter tools/ in der Doku gibt es wirklich', () => {
   const fehlt = [];
   for (const d of DOKS) for (const m of lies(d).matchAll(/\btools\/([a-z0-9.-]+\.sh)\b/g)) {
-    if (!fs.existsSync(path.join(WURZEL, 'tools', m[1])) && !AUSSTEHEND.has(m[1])) fehlt.push(`${d}: tools/${m[1]}`);
+    if (!fs.existsSync(path.join(WURZEL, 'tools', m[1]))) fehlt.push(`${d}: tools/${m[1]}`);
   }
   assert.deepEqual(fehlt, []);
 });

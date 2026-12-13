@@ -56,7 +56,7 @@ const authMiddleware = async (req, res, next) => {
     // FIX #3: Ablauf-Fehler gezielt abfangen
     let decoded;
     try {
-      decoded = jwt.verify(token, process.env.JWT_SECRET);
+      decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
     } catch (jwtErr) {
       const expired = jwtErr.name === 'TokenExpiredError';
       return res.status(401).json({

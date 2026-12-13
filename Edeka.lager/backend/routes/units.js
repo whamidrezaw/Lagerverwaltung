@@ -15,7 +15,7 @@ router.get('/', auth, async (req, res) => {
 router.post('/', auth, async (req, res, next) => {
   try {
     const { name } = req.body;
-    const cleanName = parseNonEmptyString(name);
+    const cleanName = parseNonEmptyString(name, { maxLength: 30 });
     if (!cleanName)
       return res.status(400).json({ message: 'Name der Einheit erforderlich' });
 
@@ -42,7 +42,7 @@ router.put('/:id', auth, async (req, res, next) => {
     const { name, order } = req.body;
     const updates = {};
     if (name !== undefined) {
-      const cleanName = parseNonEmptyString(name);
+      const cleanName = parseNonEmptyString(name, { maxLength: 30 });
       if (!cleanName) return res.status(400).json({ message: 'Name der Einheit erforderlich' });
       updates.name = cleanName;
     }
@@ -52,6 +52,25 @@ router.put('/:id', auth, async (req, res, next) => {
         return res.status(400).json({ message: 'Ungültiger Wert für order. Erwartet wird eine ganze Zahl.' });
       }
       updates.order = cleanOrder;
+    }
+
+    // DATA-001: Vor dem Umbenennen prüfen, ob die Ziel-Einheit bei einem Produkt
+    // eine Unique-Index-Kollision ({ name, isBio, unit }) auslösen würde.
+    if (updates.name && updates.name !== oldUnit.name) {
+      const betroffeneProdukte = await Product.find({ unit: oldUnit.name })
+        .select('name isBio')
+        .lean();
+      if (betroffeneProdukte.length > 0) {
+        const kollision = await Product.findOne({
+          unit: updates.name,
+          $or: betroffeneProdukte.map(p => ({ name: p.name, isBio: !!p.isBio }))
+        }).select('_id name').lean();
+        if (kollision) {
+          return res.status(409).json({
+            message: `Umbenennung nicht möglich: Produkt "${kollision.name}" existiert bereits mit der Einheit "${updates.name}".`
+          });
+        }
+      }
     }
 
     const unit = await Unit.findByIdAndUpdate(req.params.id, updates, { returnDocument: 'after', runValidators: true });

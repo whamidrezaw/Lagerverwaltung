@@ -5,6 +5,7 @@
 const express  = require('express');
 const cors     = require('cors');
 const helmet   = require('helmet');
+const mongoose = require('mongoose');
 const path     = require('path');
 
 const app = express();
@@ -121,11 +122,26 @@ app.use('/api/units',      require('./routes/units'));
 
 // ── Health Check ──────────────────────────────────────────────────
 app.get('/api/health', (req, res) => {
+  // REL-001: Im Produktivbetrieb Datenbankverbindung prüfen, damit
+  // externes Monitoring (alarm.sh) einen MongoDB-Ausfall sofort erkennt.
+  if (process.env.NODE_ENV === 'production' && mongoose.connection.readyState !== 1) {
+    return res.status(503).json({
+      status:    'error',
+      uptime:    Math.floor(process.uptime()),
+      timestamp: new Date().toISOString()
+    });
+  }
   res.json({
     status:    'ok',
     uptime:    Math.floor(process.uptime()),
     timestamp: new Date().toISOString()
   });
+});
+
+// ── API 404 Fallback (API-001) ───────────────────────────────────
+// Unbekannte /api/*-Pfade bekommen JSON-404 statt index.html (200).
+app.use('/api', (req, res) => {
+  res.status(404).json({ message: 'Route nicht gefunden' });
 });
 
 // ── SPA Fallback (Express 5 Syntax) ───────────────────────────────
