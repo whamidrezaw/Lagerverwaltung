@@ -491,10 +491,10 @@ ergaenze(C, 'install -y -qq age', [
    "        run: sudo apt-get update -qq && sudo apt-get install -y -qq age\n"),
 ])
 __H3_DOKU__
-if cmp -s "$TMP/test.js" "$TEST"; then ok "$TEST: schon aktuell"; else cp "$TMP/test.js" "$TEST"; ok "$TEST"; fi
+if [ -f "$TEST" ]; then ok "$TEST: vorhanden (unverändert)"; else cp "$TMP/test.js" "$TEST"; ok "$TEST"; fi
 node --check "$TEST" >/dev/null 2>&1 || die "Syntaxfehler in $TEST"
 if [ -f "$EXTERN" ] && gruen test/unit/extern-sicherung.test.js; then VORHER="grün"; else VORHER="rot"; fi
-if cmp -s "$TMP/extern.sh" "$EXTERN"; then ok "$EXTERN: schon aktuell"; else cp "$TMP/extern.sh" "$EXTERN"; ok "$EXTERN"; fi
+if [ -f "$EXTERN" ]; then ok "$EXTERN: vorhanden (unverändert)"; else cp "$TMP/extern.sh" "$EXTERN"; ok "$EXTERN"; fi
 chmod 755 "$EXTERN"
 bash -n "$EXTERN" || die "$EXTERN ist syntaktisch ungültig"
 python3 "$TMP/doku.py" | sed 's/^/    /' || die "Doku-Anker passen nicht (siehe oben)"

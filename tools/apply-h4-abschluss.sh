@@ -445,10 +445,10 @@ ergaenze('Edeka.lager/backend/test/unit/doku.test.js', "'apply-h4-abschluss.sh'"
    "const AUSSTEHEND = new Set(['apply-h1-doku.sh', 'apply-h3-extern.sh', 'apply-h2-alarm.sh', 'apply-h4-abschluss.sh']);"),
 ])
 __H4_DOKU__
-if cmp -s "$TMP/test.js" "$TEST"; then ok "$TEST: schon aktuell"; else cp "$TMP/test.js" "$TEST"; ok "$TEST"; fi
+if [ -f "$TEST" ]; then ok "$TEST: vorhanden (unverändert)"; else cp "$TMP/test.js" "$TEST"; ok "$TEST"; fi
 node --check "$TEST" >/dev/null 2>&1 || die "Syntaxfehler in $TEST"
 if [ -f "$ABNAHME" ] && gruen test/unit/abnahme.test.js; then VORHER="grün"; else VORHER="rot"; fi
-if cmp -s "$TMP/abnahme.sh" "$ABNAHME"; then ok "$ABNAHME: schon aktuell"; else cp "$TMP/abnahme.sh" "$ABNAHME"; ok "$ABNAHME"; fi
+if [ -f "$ABNAHME" ]; then ok "$ABNAHME: vorhanden (unverändert)"; else cp "$TMP/abnahme.sh" "$ABNAHME"; ok "$ABNAHME"; fi
 chmod 755 "$ABNAHME"
 bash -n "$ABNAHME" || die "$ABNAHME ist syntaktisch ungültig"
 python3 "$TMP/doku.py" | sed 's/^/    /' || die "Doku-Anker passen nicht (siehe oben)"

@@ -95,6 +95,7 @@ sudo install -d -m 700 /etc/edeka
 sudo chmod 600 "$KONF"
 unset TOKEN
 
+if [ ! -f "$DUCK" ]; then
 cat > "$DUCK" <<'DUCK_EOF'
 #!/usr/bin/env bash
 #
@@ -127,6 +128,7 @@ echo "✓ ${DUCKDNS_DOMAIN}.duckdns.org → ${IP} (${STAND})"
 echo "IP=${IP}"
 DUCK_EOF
 chmod 755 "$DUCK"
+fi
 
 if ! AUS=$(sudo env DUCKDNS_URL="${DUCKDNS_URL:-https://www.duckdns.org/update}" "$DUCK" 2>&1); then
   printf '%s\n' "$AUS" | sed 's/^/    /' >&2
