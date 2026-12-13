@@ -400,7 +400,9 @@ router.post('/reset-stock', auth, async (req, res) => {
       userName:    userName || 'Admin',
       userRole:    req.user.role || 'admin'
     });
-  } catch {}
+  } catch (err) {
+    console.error('[ACTIVITY] Fehler beim Schreiben des Reset-Protokolls:', err.message);
+  }
 
   res.json({
     message: '✅ Bestände zurückgesetzt',

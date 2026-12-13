@@ -15,7 +15,7 @@ router.get('/', auth, async (req, res) => {
 router.post('/', auth, async (req, res, next) => {
   try {
     const { name, emoji } = req.body;
-    const cleanName = parseNonEmptyString(name);
+    const cleanName = parseNonEmptyString(name, { maxLength: 60 });
     if (!cleanName)
       return res.status(400).json({ message: 'Name der Kategorie erforderlich' });
 
@@ -45,7 +45,7 @@ router.put('/:id', auth, async (req, res, next) => {
     const { name, emoji, order } = req.body;
     const updates = {};
     if (name !== undefined) {
-      const cleanName = parseNonEmptyString(name);
+      const cleanName = parseNonEmptyString(name, { maxLength: 60 });
       if (!cleanName) return res.status(400).json({ message: 'Name der Kategorie erforderlich' });
       updates.name = cleanName;
     }
